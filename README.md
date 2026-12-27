@@ -60,3 +60,5 @@ Thanks to ZetaChess and Zeta Studio Yazılım for Zeta Engine.
 Zeta Engine için ZetaChess’e ve Zeta Studio Yazılım’a teşekkürler.
 
 Use and adapt the original code under the [Zeta Attribution License](LICENSE). Display the acknowledgment in your product or its credits or documentation. [Separate terms](SOURCES.md) apply to Lichess-derived materials, model parameters and third-party software. The repository includes no raw game archive or neural network weights.
+
+For an optional browser smoke test with Playwright and Chromium installed separately, run `node tests/browser.mjs http://127.0.0.1:8000/`.

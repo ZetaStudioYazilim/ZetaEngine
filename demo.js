@@ -167,7 +167,7 @@ function meter() {
   const bar = $('meter')
   bar.style.visibility = share === null ? 'hidden' : 'visible'
   bar.classList.toggle('reverse', flip)
-  bar.firstChild.style.height = share * 100 + '%'
+  bar.firstElementChild.style.height = share * 100 + '%'
   bar.setAttribute('aria-valuenow', Math.round(share * 100))
   bar.title =
     t(
