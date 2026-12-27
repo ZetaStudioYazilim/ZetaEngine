@@ -1,10 +1,16 @@
 # Zeta Engine · GM Rapid Beta
 
-[Open the demo](https://zetastudioyazilim.github.io/ZetaEngine/) · [Model card](MODEL.md) · [Feedback](https://github.com/ZetaStudioYazilim/ZetaEngine/issues) · [Türkçe](#türkçe)
+[Try the API](https://zeta-engine-api.navy-shore-4781.chatgpt.site/) · [Integration guide](API.md) · [Open the demo](https://zetastudioyazilim.github.io/ZetaEngine/) · [Model card](MODEL.md) · [Feedback](https://github.com/ZetaStudioYazilim/ZetaEngine/issues) · [Türkçe](#türkçe)
 
 Zeta Engine estimates game outcomes and immediate move risk for two comparable grandmasters at 15+10 using a chess position, an engine score and both clocks.
 
 Try Keymer–Erdoğmuş. Change Black's clock from 21 seconds to 2 minutes, leaving the evaluation unchanged. Select a line to play its first move or inspect the actual move. The vertical bar is White’s expected score. The horizontal bar separates wins, draws and losses. The risk estimate applies only to the side to move.
+
+## HTTP service
+
+Try the [shared API console](https://zeta-engine-api.navy-shore-4781.chatgpt.site/) with no key. Enter a FEN, White evaluation and both clocks, then copy a working request as cURL, JavaScript or Python. `POST /v1/estimate` evaluates one position. `POST /v1/batch` compares up to 16. [OpenAPI schema](https://zeta-engine-api.navy-shore-4781.chatgpt.site/openapi.json) · [Client and self-hosting](API.md)
+
+To run your own copy, use Node.js 22+ and `npm start` from the checkout. Open [127.0.0.1:8787](http://127.0.0.1:8787/). No additional packages are required.
 
 ## Quick start
 
@@ -47,6 +53,10 @@ Use `lang="tr"` for Turkish. Listen for `zeta-change` events to read the input a
 For review, training and authorized commentary. Do not consult during your own ongoing game. The beta covers moves 11–56, scores from −4 to +4 pawns, and comparable GMs at 15+10. It estimates population averages and excludes identity. It cannot establish what a player saw or how long a shown line would take to verify. Risk ran low on the Istanbul sample, 6.3% predicted versus 9.5% observed, averaged by game. [See the evaluation and caveats.](MODEL.md)
 
 ## Türkçe
+
+[Ortak API’yi dene](https://zeta-engine-api.navy-shore-4781.chatgpt.site/) · [Entegrasyon rehberi](API.md#türkçe) · [OpenAPI](https://zeta-engine-api.navy-shore-4781.chatgpt.site/openapi.json)
+
+Kendi yazılımından HTTP ile tek konum veya 16 konuma kadar toplu istek gönderebilirsin. Ortak beta erişim anahtarı istemez. Kendi sunucun için depo kökünde `npm start` yeterli.
 
 Zeta Engine, eşit güçte iki büyükustanın 15+10 oyununda konum, motor puanı ve iki saate göre maç sonucunu ve sıradaki hamlede en az 0,80 piyonluk kayıp riskini ayrı tahmin eder.
 
