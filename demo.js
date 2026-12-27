@@ -3,7 +3,7 @@ import { Chess } from './vendor/chess.js'
 import { piece } from './pieces.js'
 import { examples } from './examples.js'
 import { analyse } from './analysis.js'
-import './element.js'
+import { clock } from './element.js?ui=night-1'
 
 const $ = (id) => document.getElementById(id)
 let tr = navigator.language.startsWith('tr'),
@@ -19,7 +19,6 @@ const t = (a, b) => (tr ? a : b)
 const state = () => frames[index]
 const cpText = (n) =>
   n == null ? '#' : (n > 0 ? '+' : '') + (n / 100).toFixed(2).replace('.', t(',', '.'))
-const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')
 const desc = [
   [
     'Siyahın kalesi a3 atını a2 kalesine bağlıyor. Hemen e4 sürmek, beyaza f piyonu ile merkezi açma fırsatı veriyor.',
@@ -44,18 +43,28 @@ function fresh(i) {
 }
 function locale() {
   document.documentElement.lang = tr ? 'tr' : 'en'
-  document
-    .querySelectorAll('[data-tr]')
-    .forEach((el) => (el.textContent = t(el.dataset.tr, el.dataset.en)))
-  $('lang').textContent = t('EN', 'TR')
+  document.querySelectorAll('[data-tr]').forEach((el) => (el.textContent = t(el.dataset.tr, el.dataset.en)))
+  for (const [id, trName, enName] of [
+    ['game', 'Örnek parti', 'Sample game'],
+    ['lang', 'Switch to English', 'Türkçeye geç'],
+    ['embed', 'Siteye ekle', 'Embed'],
+    ['fen', 'FEN gir', 'Enter FEN'],
+    ['flip', 'Tahtayı çevir', 'Flip board'],
+    ['copy', 'FEN kopyala', 'Copy FEN'],
+    ['back', 'Önceki hamle', 'Previous move'],
+    ['reset', 'Başlangıca dön', 'Reset board'],
+    ['forward', 'Sonraki hamle', 'Next move'],
+    ['close', 'Kapat', 'Close'],
+    ['cp', 'Beyaza göre motor puanı', 'Engine score for White'],
+    ['board', 'Tahta', 'Chessboard'],
+    ['meter', 'Beyazın beklenen puanı', 'White expected score'],
+  ]) {
+    const el = $(id)
+    el.setAttribute('aria-label', t(trName, enName))
+    if (id !== 'meter' && id !== 'board') el.title = t(trName, enName)
+  }
   $('game').replaceChildren(
-    ...examples.map(
-      (x, i) =>
-        new Option(
-          x.names.map((n) => n.split(' ').at(-1)).join(' – ') + ' · ' + x.fen.split(' ')[5] + '.',
-          i,
-        ),
-    ),
+    ...examples.map((x, i) => new Option(x.names.map((n) => n.split(' ').at(-1)).join(' – '), i)),
   )
   if (sample === -1) $('game').add(new Option(t('Kendi konumum', 'Custom position'), '-1'))
   $('game').value = String(sample)
@@ -64,24 +73,34 @@ function locale() {
     'For two GMs at 15+10, Zeta combines engine score, clocks, game phase, material and legal moves. The three probabilities refer to the final result. Risk refers only to the current move. Player identity is excluded. For review and commentary. Never use this in your own ongoing game.',
   )
 }
+// Keep the editable player clocks mounted while the widget publishes new predictions.
+const playerRows = ['w', 'b'].map((color) => {
+  const row = $('player').content.firstElementChild.cloneNode(true)
+  row.querySelector('.avatar').innerHTML = piece({ color, type: 'n' })
+  return row
+})
+const clockInputs = playerRows.map((row) => row.querySelector('input'))
 function players() {
   const b = new Chess(state().fen)
-  const names = examples[sample]?.names || [t('Beyaz', 'White'), t('Siyah', 'Black')]
   const w = b.turn() === 'w'
-  ;['top', 'bottom'].forEach((id, j) => {
-    const i = flip ? j : 1 - j
-    $(id).innerHTML =
-      '<span><i class="piece ' +
-      (i ? 'b' : 'w') +
-      '"></i>' +
-      names[i] +
-      ((w ? 0 : 1) === i ? '<small>' + t('Hamlede', 'To move') + '</small>' : '') +
-      '</span><time>' +
-      fmt(clocks[i]) +
-      '</time>'
+  const colors = [t('Beyaz', 'White'), t('Siyah', 'Black')]
+  const names = examples[sample]?.names || colors
+  playerRows.forEach((row, i) => {
+    const parent = $((flip ? i : 1 - i) ? 'bottom' : 'top')
+    if (row.parentNode !== parent) parent.replaceChildren(row)
+    row.classList.toggle('active', i === (w ? 0 : 1))
+    row.querySelector('.name').textContent = names[i]
+    row.querySelector('.gm').hidden = sample === -1
+    const timer = clockInputs[i]
+    const title = colors[i] + t(' süresi (dk:sn)', ' time (mm:ss)')
+    timer.setAttribute('aria-label', title)
+    timer.parentElement.title = title
+    timer.value = clock(clocks[i])
   })
-  $('move').textContent =
-    b.moveNumber() + '. ' + (w ? t('Beyaz oynar', 'White to move') : t('Siyah oynar', 'Black to move'))
+  $('move').textContent = t(
+    b.moveNumber() + '. hamle · ' + (w ? 'Beyaz oynar' : 'Siyah oynar'),
+    'Move ' + b.moveNumber() + ' · ' + (w ? 'White to move' : 'Black to move'),
+  )
 }
 function board() {
   const f = state(),
@@ -135,7 +154,7 @@ function arrow(move) {
   const [x, y] = point(move.from),
     [u, v] = point(move.to)
   $('arrows').innerHTML =
-    '<defs><marker id="tip" orient="auto" markerWidth="4" markerHeight="4" refX="3" refY="2"><path d="M0 0 4 2 0 4Z" fill="#003ed0"/></marker></defs><path d="M' +
+    '<defs><marker id="tip" orient="auto" markerWidth="4" markerHeight="4" refX="3" refY="2"><path d="M0 0 4 2 0 4Z" fill="#008e80"/></marker></defs><path d="M' +
     x +
     ' ' +
     y +
@@ -143,7 +162,7 @@ function arrow(move) {
     u +
     ' ' +
     v +
-    '" stroke="#003ed0" stroke-width="13" opacity=".8" marker-end="url(#tip)"/>'
+    '" stroke="#008e80" stroke-width="13" opacity=".8" marker-end="url(#tip)"/>'
 }
 function advance(move, line) {
   const b = new Chess(state().fen),
@@ -161,19 +180,24 @@ function advance(move, line) {
   }
   frames.splice(++index, Infinity, f)
   render()
+  // Choosing a line on a stacked layout can otherwise leave the new position off screen.
+  if ($('board').getBoundingClientRect().top < -10) $('top').scrollIntoView({ block: 'start' })
 }
 let share = null
+let copyTimer
 function meter() {
   const bar = $('meter')
   bar.style.visibility = share === null ? 'hidden' : 'visible'
+  bar.setAttribute('aria-hidden', String(share === null))
   bar.classList.toggle('reverse', flip)
+  if (share === null) return
   bar.firstElementChild.style.height = share * 100 + '%'
   bar.setAttribute('aria-valuenow', Math.round(share * 100))
   bar.title =
     t(
       'Beyazın beklenen puanı (galibiyet + yarım beraberlik) ',
       'White expected score (win + half a draw) ',
-    ) + (share || 0).toFixed(2)
+    ) + share.toFixed(2).replace('.', t(',', '.'))
 }
 function widget() {
   share = null
@@ -190,6 +214,12 @@ function widget() {
     intro,
   }))
     e.setAttribute(k, v)
+  e.setAttribute('theme', 'night')
+  e.clockInputs = clockInputs
+  e.addEventListener('zeta-unavailable', () => {
+    share = null
+    meter()
+  })
   e.addEventListener('zeta-change', ({ detail }) => {
     clocks = [detail.whiteSeconds, detail.blackSeconds]
     share = detail.whiteScore
@@ -217,7 +247,10 @@ function lines() {
     btn.className = 'line'
     const score = document.createElement('strong')
     score.textContent = line.cp === null ? 'M' + line.mate : cpText(line.cp)
-    btn.append(score, document.createTextNode(line.moves))
+    const sequence = document.createElement('span')
+    sequence.textContent = line.moves
+    btn.append(score, sequence)
+    btn.title = t('İlk hamleyi oyna', 'Play the first move')
     btn.onmouseenter = btn.onfocus = () => arrow(m)
     btn.onmouseleave = btn.onblur = () => arrow()
     btn.onclick = () => advance(m.san, line)
@@ -230,13 +263,19 @@ function lines() {
     p.textContent = desc[sample][tr ? 0 : 1]
     const play = document.createElement('button'),
       link = document.createElement('a')
-    play.textContent = t('Oynananı göster', 'Play game move') + ' · ' + a.san
+    play.className = 'blue'
+    play.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>'
+    play.append(t('Oynananı göster', 'Play game move') + ' · ' + a.san)
     play.onclick = () => advance(a.san)
     link.href = a.url
     link.textContent = t('Parti kaydı', 'Game record')
     link.target = '_blank'
     link.rel = 'noopener'
-    story.append(p, play, link)
+    link.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>')
+    const actions = document.createElement('div')
+    actions.className = 'controls'
+    actions.append(play, link)
+    story.append(p, actions)
   } else {
     p.textContent = f.record
       ? t('Oynanan hamle ', 'Game move ') +
@@ -277,9 +316,10 @@ function render() {
         'Previous line score. Recalculate to refresh.',
       )
     : ''
-  $('hint').textContent = t(
-    'Çubuk beyazın beklenen puanını gösterir. Taşa ve hedef kareye dokun. Varyantlarda saatler sabit kalır.',
-    'The bar shows White’s expected score. Select a piece, then a square. Clocks stay fixed in variations.',
+  $('hint').textContent = ''
+  $('instructions').textContent = t(
+    'Dikey çubuk beyazın beklenen puanını gösterir. Saati değiştirmek için süreye dokun. Taşa ve hedef kareye dokunarak oyna veya bir varyantın ilk hamlesini dene. Hamle yapınca saatler değişmez.',
+    'The vertical bar shows White’s expected score. Select a clock to edit it. Choose a piece and a square or select a line to play its first move. Clocks stay fixed in variations.',
   )
 }
 $('analyse').onclick = async () => {
@@ -358,7 +398,7 @@ function modal(kind) {
       )
   $('entry').readOnly = e
   $('entry').value = e
-    ? '<script type="module" src="https://zetastudioyazilim.github.io/ZetaEngine/element.js"></script>\n<zeta-engine lang="' +
+    ? '<script type="module" src="https://zetastudioyazilim.github.io/ZetaEngine/element.js"></script>\n<zeta-engine theme="night" lang="' +
       t('tr', 'en') +
       '" fen="' +
       state().fen +
@@ -382,6 +422,10 @@ $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(state().fen)
     $('hint').textContent = t('FEN kopyalandı.', 'FEN copied.')
+    clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      $('hint').textContent = ''
+    }, 2000)
   } catch {
     modal('fen')
   }

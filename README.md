@@ -4,7 +4,9 @@
 
 Zeta Engine estimates game outcomes and immediate move risk for two comparable grandmasters at 15+10 using a chess position, an engine score and both clocks.
 
-Try Keymer–Erdoğmuş. Change Black's clock from 21 seconds to 2 minutes, leaving the evaluation unchanged. Select a line to play its first move or inspect the actual move. The vertical bar is White’s expected score. The horizontal bar separates wins, draws and losses. The risk estimate applies only to the side to move.
+[![The Zeta Engine analysis board showing the Keymer–Erdoğmuş position, editable clocks, probabilities and three candidate lines](screenshots/analysis.png)](https://zetastudioyazilim.github.io/ZetaEngine/)
+
+Try Keymer–Erdoğmuş. Select the clock next to either player to edit it or use a preset. Change Black’s clock from 21 seconds to 2 minutes, leaving the evaluation unchanged. Select a line to play its first move or inspect the actual move. The vertical bar is White’s expected score. The horizontal bar separates wins, draws and losses. The risk estimate applies only to the side to move.
 
 ## HTTP service
 
@@ -46,13 +48,15 @@ Rounded output for that input is 10% White win, 27% draw, 63% Black win, 22% Bla
 </zeta-engine>
 ```
 
-Use `lang="tr"` for Turkish. Listen for `zeta-change` events to read the input and output in `event.detail`. The hosted URL follows main. To pin a version, self-host the tagged release retaining the file layout and notices. All inference runs in JavaScript. No accounts, API keys, or external analytics.
+Use `lang="tr"` for Turkish. Add `theme="night"` for the navy panel shown in the demo. Omit it for light backgrounds. Listen for `zeta-change` events to read the input and output in `event.detail`. The hosted URL follows main. To pin a version, self-host the tagged release retaining the file layout and notices. All inference runs in JavaScript. No accounts, API keys, or external analytics.
 
 ## Scope
 
 For review, training and authorized commentary. Do not consult during your own ongoing game. The beta covers moves 11–56, scores from −4 to +4 pawns, and comparable GMs at 15+10. It estimates population averages and excludes identity. It cannot establish what a player saw or how long a shown line would take to verify. Risk ran low on the Istanbul sample, 6.3% predicted versus 9.5% observed, averaged by game. [See the evaluation and caveats.](MODEL.md)
 
 ## Türkçe
+
+Oyuncu adının yanındaki saate dokunarak süreyi değiştir veya hazır sürelerden birini seç. Siteye eklenen kartta lacivert görünüm için `theme="night"`, Türkçe için `lang="tr"` kullan.
 
 [Ortak API’yi dene](https://zeta-engine-api.navy-shore-4781.chatgpt.site/) · [Entegrasyon rehberi](API.md#türkçe) · [OpenAPI](https://zeta-engine-api.navy-shore-4781.chatgpt.site/openapi.json)
 

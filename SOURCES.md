@@ -5,6 +5,7 @@ Thanks to ZetaChess and Zeta Studio Yazılım for Zeta Engine.
 | Material | Source and terms |
 |---|---|
 | Original code, interface, drawing of the pieces, training scripts and documentation | [Zeta Attribution License 1.0](LICENSE), custom permissive terms with a visible acknowledgment. No OSI approval claimed. |
+| Inter variable typeface, Latin and Latin Extended | The Inter Project Authors, [SIL Open Font License 1.1](fonts/Inter-OFL.txt). Unmodified WOFF2 subsets from [Fontsource Inter 5.2.8](https://www.npmjs.com/package/@fontsource-variable/inter/v/5.2.8). |
 | Chess rules and SAN parsing | [chess.js 1.4.0](https://github.com/jhlywa/chess.js/tree/v1.4.0) by Jeff Hlywa, distributed in vendor/chess.js without the source-map trailer. [BSD-2-Clause notice](vendor/chess.LICENSE). |
 | Broadcast games | [Lichess broadcasts](https://database.lichess.org/#broadcasts), Lichess and broadcast contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). No bulk games, recordings, transcripts or account data are bundled. |
 | model/parameters.js, model/metrics.json and examples.js | This project distributes these separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). We selected games, filtered moves, transformed board and clock features, fitted coefficients, measured errors and annotated three positions. Keep credit, license link, modification notices and share alike when sharing adaptations of this material. The software credit condition does not apply to these files. |
