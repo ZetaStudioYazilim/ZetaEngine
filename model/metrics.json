@@ -1,0 +1,26 @@
+{
+  "training_games": 4229,
+  "training_decisions": 242707,
+  "evaluation_games": 636,
+  "evaluation_decisions": 35616,
+  "score": {
+    "wdl_brier": 0.5667405061605416,
+    "risk_brier": 0.07931007738453887
+  },
+  "full": {
+    "wdl_brier": 0.5461850500074595,
+    "risk_brier": 0.07857421670757879
+  },
+  "risk_observed": 0.09503079535453944,
+  "risk_predicted": 0.06299593053501744,
+  "paired_95pct_full_minus_score_wdl_risk": [
+    [
+      -0.028387295174362538,
+      -0.0012555092921313722
+    ],
+    [
+      -0.012799531571953883,
+      -0.00018691138739789756
+    ]
+  ]
+}
